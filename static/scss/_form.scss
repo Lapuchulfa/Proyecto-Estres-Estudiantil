@@ -48,4 +48,26 @@
     gap: $espacio * 0.75;
     margin-top: $espacio * 1.5;
   }
+  &--wide{
+    max-width: 720px;
+  }
+
+  &__group{
+      border:none;
+      padding: 0;
+      margin: 0 0 ($espacio * 1.5);
+  }
+
+  &__option{
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: $radio;
+      cursor: pointer;
+
+      &:hover{
+          background-image: rgba($color-primario, 0.08);
+      }
+  }
 }

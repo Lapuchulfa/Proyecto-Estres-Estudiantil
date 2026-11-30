@@ -58,6 +58,28 @@ CREATE TABLE IF NOT EXISTS alerta (
     FOREIGN KEY (tecnicaManejoEstres_id) REFERENCES tecnica_manejo_estres(tecnicaManejoEstres_id)
 );
 
+CREATE TABLE IF NOT EXISTS horario_clase (
+    horario_id   INT AUTO_INCREMENT PRIMARY KEY,
+    materia      VARCHAR(20) NOT NULL,
+    dia_semana   TINYINT     NOT NULL,   --1 lunes 7 domingo
+    hora_inicio  TIME        NOT NULL,
+    hora_fin     TIME        NOT NULL,
+    usuario_id   INT         NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
+);
+
+CREATE TABLE IF NOT EXISTS semestre (
+    semestre_id   INT AUTO_INCREMENT PRIMARY KEY,
+    nombre        VARCHAR(20) NOT NULL,
+    fecha_inicio  DATE        NOT NULL,
+    fecha_fin     DATE        NOT NULL,
+    usuario_id    INT         NOT NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(usuario_id)
+);
+
+ALTER TABLE horario_clase
+    ADD COLUMN semestre_id INT NOT NULL,
+    ADD FOREIGN KEY (semestre_id) REFERENCES semestre(semestre_id);
 
 
 -- Arquetipos de manejo de estrés (los 5 que definiste)

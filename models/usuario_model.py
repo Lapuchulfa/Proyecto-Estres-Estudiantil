@@ -128,3 +128,31 @@ def estudiante_de_arquetipo(usuario_id, arquetipo_id):
     cursor.close()
     conn.close()
     return existe
+
+def obtener_arquetipo_de_usuario(usuario_id):
+    conn = obtener_conexion()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        """
+        Select u.arquetipo_id, a.nombre_arquetipo, a.descripcion
+        From usuario u
+        Left join arquetipo a On a.arquetipo_id = u.arquetipo_id
+        Where u.usuario_id = %s
+        """,
+        (usuario_id,)
+    )
+    perfil = cursor.fetchone()
+    cursor.close()
+    conn.close()
+    return perfil
+
+def actualizar_arquetipo(usuario_id, arquetipo_id):
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    cursor.execute(
+        "Update usuario Set arquetipo_id = %s Where usuario_id = %s",
+        (arquetipo_id, usuario_id)
+    )
+    conn.commit()
+    cursor.close()
+    conn.close()

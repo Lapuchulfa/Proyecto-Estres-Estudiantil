@@ -1,0 +1,38 @@
+{% extends "core/base.html" %}
+
+{% block titulo %}Mi semestre{% endblock %}
+
+{% block contenido %}
+    <h1 class="page__title">Mi semestre</h1>
+
+    {% if errores %}
+        <ul class="message message--mistake">
+            {% for error in errores %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+
+    <form class="form" method="POST" novalidate>
+        <div class="form__field">
+            <label class="form__tag" for="nombre">Nombre</label>
+            <input class="form__input" type="text" id="nombre" name="nombre"
+                   value="{{ datos.get('nombre', '') }}" placeholder="Ej. Sep 2026 - Ene 2027">
+            <small class="form__help">Máximo 20 caracteres.</small>
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="fecha_inicio">Fecha de inicio</label>
+            <input class="form__input" type="date" id="fecha_inicio" name="fecha_inicio"
+                   value="{{ datos.get('fecha_inicio', '') }}">
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="fecha_fin">Fecha de fin</label>
+            <input class="form__input" type="date" id="fecha_fin" name="fecha_fin"
+                   value="{{ datos.get('fecha_fin', '') }}">
+        </div>
+
+        <div class="form__actions">
+            <button class="button button--primary" type="submit">Guardar</button>
+        </div>
+    </form>
+{% endblock %}

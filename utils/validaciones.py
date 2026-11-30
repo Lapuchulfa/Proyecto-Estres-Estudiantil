@@ -6,7 +6,6 @@ ROLES_PERMITIDOS = ("Administrador","Estudiante")
 
 # Rango de peso permitido para los distintos eventos que tenga el alumno en la semana
 TIPOS_EVENTOS = {
-    "Clase": (0.5, 1),
     "Quiz": (1,2),
     "Deber": (2,4),
     "Proyecto": (2,4), 
@@ -18,6 +17,8 @@ DIAS_MAXIMOS = 180
 
 NIVEL_ESTRES_MIN = 1
 NIVEL_ESTRES_MAX = 10
+
+DIAS_SEMANA ={1:"Lunes", 2:"Martes", 3:"Miercoles", 4:"Jueves", 5:"Viernes", 6:"Sabado", 7:"Domingo"}
 
 def validar_correo(correo):
     errores = []
@@ -103,4 +104,59 @@ def validar_nivel_estres(nivel):
         return nivel, [f"El nivel de estrés debe estar entre {NIVEL_ESTRES_MIN} y {NIVEL_ESTRES_MAX}."]
     
     return nivel, []
+
+def validar_clase(materia, dia, hora_inicio, hora_fin):
+    errores = []
+    
+    materia = (materia or "").strip()
+    if not materia or len(materia) > 20:
+        errores.append("La materia es obligatoria y no puede superar los 20 caracteres.")
+    
+    try:
+        dia = int(dia)
+    except (TypeError, ValueError):
+        dia = None
+    if dia not in DIAS_SEMANA:
+        errores.append("Selecciona un día válido.")
+        
+    try:
+        inicio = datetime.strptime(hora_inicio or "", "%H:%M").time()
+        fin = datetime.strptime(hora_fin or "", "%H:%M").time()
+        if fin <= inicio:
+            errores.append("La hora de fin debe ser posterior a la de inicio.")
+    except ValueError:
+        inicio = fin = None
+        errores.append("Las horas deben tener el formato HH:MM.")
+    
+    return {"materia":materia, "dia": dia, "hora_inicio":inicio, "hora_fin":fin}, errores
+
+def validar_semestre(nombre, fecha_inicio, fecha_fin):
+    errores = []
+
+    nombre = (nombre or "").strip()
+    if not nombre:
+        errores.append("El nombre del semestre es obligatorio.")
+    elif len(nombre) > 20:
+        errores.append("El nombre no puede tener más de 20 caracteres.")
+
+    inicio = fin = None
+    try:
+        inicio = datetime.strptime(fecha_inicio or "", "%Y-%m-%d").date()
+    except ValueError:
+        errores.append("La fecha de inicio no es válida.")
+    try:
+        fin = datetime.strptime(fecha_fin or "", "%Y-%m-%d").date()
+    except ValueError:
+        errores.append("La fecha de fin no es válida.")
+
+    if inicio and fin:
+        dias = (fin - inicio).days
+        if dias <= 0:
+            errores.append("La fecha de fin debe ser posterior a la de inicio.")
+        elif dias < 56 or dias > 182:
+            errores.append("El semestre debe durar entre 2 y 6 meses.")
+        if fin < date.today():
+            errores.append("Ese semestre ya terminó.")
+
+    return {"nombre": nombre, "fecha_inicio": inicio, "fecha_fin": fin}, errores
 

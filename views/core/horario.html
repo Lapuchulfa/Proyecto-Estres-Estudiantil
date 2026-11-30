@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+
+{% block titulo %}Mi horario{% endblock %}
+
+{% block contenido %}
+    <div class="page__header">
+        <h1 class="page__title">Mi horario de clases</h1>
+        <a class="button button--primary" href="{{ url_for('core.clase_nueva') }}">+ Agregar clase</a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="table__header">Día</th>
+                <th class="table__header">Hora</th>
+                <th class="table__header">Materia</th>
+                <th class="table__header">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in clases %}
+                <tr class="table__row">
+                    <td class="table__cell">{{ dias[c.dia_semana] }}</td>
+                    <td class="table__cell">{{ c.hora_inicio }} – {{ c.hora_fin }}</td>
+                    <td class="table__cell">{{ c.materia }}</td>
+                    <td class="table__cell table__actions">
+                        <a class="button button--secondary"
+                           href="{{ url_for('core.clase_editar', horario_id=c.horario_id) }}">Editar</a>
+                        <form method="POST" action="{{ url_for('core.clase_eliminar', horario_id=c.horario_id) }}">
+                            <button class="button button--danger" type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td class="table__empty" colspan="4">Aún no registras clases. Empieza con “+ Agregar clase”.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

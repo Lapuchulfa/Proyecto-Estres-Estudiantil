@@ -1,0 +1,34 @@
+{% extends "core/base.html" %}
+
+{% block titulo %}Cuestionario{% endblock %}
+
+{% block contenido %}
+    <h1 class="page__title">¿Cómo manejas el estrés?</h1>
+    <p>Responde con lo que haces normalmente. Con esto elegimos las técnicas que más te sirven.</p>
+
+    {% if errores %}
+        <ul class="message message--mistake">
+            {% for error in errores %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+
+    <form class="form form--wide" method="POST" novalidate>
+        {% for pregunta in preguntas %}
+            {% set i = loop.index0 %}
+            <fieldset class="form__group">
+                <legend class="form__tag">{{ loop.index }}. {{ pregunta.texto }}</legend>
+                {% for opcion in pregunta.opciones %}
+                    <label class="form__option">
+                        <input type="radio" name="p{{ i }}" value="{{ loop.index0 }}"
+                            {% if datos.get('p' ~ i) == loop.index0|string %}checked{% endif %}>
+                        {{ opcion.texto }}
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% endfor %}
+
+        <div class="form__actions">
+            <button class="button button--primary" type="submit">Ver mi arquetipo</button>
+        </div>
+    </form>
+{% endblock %}

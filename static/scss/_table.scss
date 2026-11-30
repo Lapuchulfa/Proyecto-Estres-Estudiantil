@@ -50,4 +50,9 @@
     overflow-x: auto;
     white-space: nowrap;
   }
+
+  &__actions{
+    display: flex;
+    gap: 0.5rem;
+  }
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='scss/admin.css') }}">
+    <title>{% block titulo %}Inicio{% endblock %} · Gestión del Estrés</title>
+</head>
+<body class="page">
+    <nav class="nav">
+        <span class="nav__brand">Gestión del Estrés</span>
+        <a class="nav__link {% if request.endpoint == 'core.dashboard' %}nav__link--active{% endif %}"
+           href="{{ url_for('core.dashboard') }}">Dashboard</a>
+        <a class="nav__link {% if request.endpoint == 'core.cuestionario' %}nav__link--active{% endif %}"
+           href="{{ url_for('core.cuestionario') }}">Mi arquetipo</a>
+        <a class="nav__link {% if request.endpoint.startswith('core.horario') or request.endpoint.startswith('core.clase') %}nav__link--active{% endif %}"
+           href="{{ url_for('core.horario') }}">Horario</a>
+        <a class="nav__link {% if request.endpoint.startswith('core.evaluacion') %}nav__link--active{% endif %}"
+            href="{{ url_for('core.evaluaciones') }}">Evaluaciones</a>
+        <span class="nav__user">{{ session.get('nombre') }}</span>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <button class="button button--secondary" type="submit">Cerrar sesión</button>
+        </form>
+    </nav>
+
+    <main class="page__container">
+        {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+            <p class="message message--{{ categoria }}">{{ mensaje }}</p>
+        {% endfor %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+</body>
+</html>
