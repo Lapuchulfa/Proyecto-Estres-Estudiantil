@@ -38,6 +38,13 @@
             <small class="form__help">Máximo 255 caracteres.</small>
         </div>
 
+        <div class="form__field">
+            <label class="form__tag" for="duracion_min">Duración (minutos)</label>
+            <input class="form__input" type="number" step="5" id="duracion_min" name="duracion_min"
+                   value="{{ datos.get('duracion_min', '30') }}">
+            <small class="form__help">Entre 5 y 240. El core la usa para buscar un espacio libre en el horario del estudiante.</small>
+        </div>
+
         <div class="form__actions">
             <button class="button button--primary" type="submit">Guardar</button>
             <a class="button button--secondary" href="{{ url_for('admin.tecnicas_lista') }}">Cancelar</a>

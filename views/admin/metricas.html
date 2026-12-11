@@ -1,0 +1,124 @@
+{% extends "admin/base.html" %}
+
+{% block titulo %}Métricas{% endblock %}
+
+{% block contenido %}
+    <h1 class="page__title">Métricas del core</h1>
+    <p class="metric__params">
+        Parámetros vigentes: carga alta ≥ <strong>{{ m.parametros.umbral_carga_alta }}</strong> ·
+        estrés medio ≥ <strong>{{ m.parametros.estres_medio_desde }}</strong> ·
+        estrés alto ≥ <strong>{{ m.parametros.estres_alto_desde }}</strong> ·
+        ventana <strong>{{ m.parametros.dias_ventana }}</strong> días ·
+        <a href="{{ url_for('admin.parametros') }}">cambiar</a>
+    </p>
+
+    <div class="metric__grid">
+        {% for estado, cantidad in m.por_estado.items() %}
+            <div class="metric metric--{{ estado|lower|replace(' ', '-')|replace('í', 'i')|replace('ó', 'o') }}">
+                <span class="metric__label">{{ estado }}</span>
+                <span class="metric__value">{{ cantidad }}</span>
+                <span class="metric__hint">de {{ m.total }} estudiante{{ 's' if m.total != 1 }}</span>
+            </div>
+        {% endfor %}
+    </div>
+
+    <h2>Estudiantes</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="table__header">Estudiante</th>
+                <th class="table__header">Arquetipo</th>
+                <th class="table__header">Estrés promedio</th>
+                <th class="table__header">Carga</th>
+                <th class="table__header">Estado</th>
+                <th class="table__header">Alertas abiertas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in m.estudiantes %}
+                <tr class="table__row">
+                    <td class="table__cell">{{ e.apellido_usuario }}, {{ e.nombre_usuario }}</td>
+                    <td class="table__cell">{{ e.nombre_arquetipo }}</td>
+                    <td class="table__cell">
+                        {% if e.promedio is not none %}{{ e.promedio }} ({{ e.nivel_estres }}){% else %}—{% endif %}
+                    </td>
+                    <td class="table__cell">{{ e.carga }} {% if e.carga_alta %}(alta){% endif %}</td>
+                    <td class="table__cell"><strong>{{ e.estado }}</strong></td>
+                    <td class="table__cell">{{ e.alertas_abiertas }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="table__empty" colspan="6">Aún no hay estudiantes con arquetipo.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Por arquetipo</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="table__header">Arquetipo</th>
+                <th class="table__header">Estudiantes</th>
+                <th class="table__header">Estrés promedio</th>
+                <th class="table__header">Carga promedio</th>
+                <th class="table__header">En riesgo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in m.por_arquetipo %}
+                <tr class="table__row">
+                    <td class="table__cell">{{ a.arquetipo }}</td>
+                    <td class="table__cell">{{ a.estudiantes }}</td>
+                    <td class="table__cell">{{ a.estres if a.estres is not none else '—' }}</td>
+                    <td class="table__cell">{{ a.carga if a.carga is not none else '—' }}</td>
+                    <td class="table__cell">{{ a.en_riesgo }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="table__empty" colspan="5">Sin datos.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Alertas</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="table__header">Origen</th>
+                <th class="table__header">Estado</th>
+                <th class="table__header">Cantidad</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in m.alertas %}
+                <tr class="table__row">
+                    <td class="table__cell">{{ a.origen }}</td>
+                    <td class="table__cell">{{ a.estado }}</td>
+                    <td class="table__cell">{{ a.total }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="table__empty" colspan="3">No hay alertas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Técnicas más recomendadas</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th class="table__header">Técnica</th>
+                <th class="table__header">Arquetipo</th>
+                <th class="table__header">Veces</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in m.tecnicas %}
+                <tr class="table__row">
+                    <td class="table__cell">{{ t.nombre_tecnica }}</td>
+                    <td class="table__cell">{{ t.nombre_arquetipo }}</td>
+                    <td class="table__cell">{{ t.veces }}</td>
+                </tr>
+            {% else %}
+                <tr><td class="table__empty" colspan="3">Aún no se han recomendado técnicas.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

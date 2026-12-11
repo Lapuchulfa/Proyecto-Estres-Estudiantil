@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+    <h1 class="page__title">{{ titulo }}</h1>
+
+    {% if errores %}
+        <ul class="message message--mistake">
+            {% for error in errores %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+
+    <form class="form" method="POST" novalidate>
+        <div class="form__field">
+            <label class="form__tag" for="nombre">Nombre</label>
+            <input class="form__input" type="text" id="nombre" name="nombre"
+                   value="{{ datos.get('nombre', '') }}">
+            <small class="form__help">Máximo 20 caracteres. Ej.: Examen, Laboratorio.</small>
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="peso">Peso</label>
+            <input class="form__input" type="number" step="0.5" id="peso" name="peso"
+                   value="{{ datos.get('peso', '') }}">
+            <small class="form__help">Entre 0.5 y 10. Cambiarlo recalcula la carga de todos los estudiantes.</small>
+        </div>
+
+        <div class="form__actions">
+            <button class="button button--primary" type="submit">Guardar</button>
+            <a class="button button--secondary" href="{{ url_for('admin.tipos_lista') }}">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

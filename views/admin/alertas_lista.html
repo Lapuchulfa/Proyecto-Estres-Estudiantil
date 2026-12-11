@@ -16,6 +16,8 @@
                 <th class="table__header">Mensaje</th>
                 <th class="table__header">Fecha</th>
                 <th class="table__header">Estado</th>
+                <th class="table__header">Origen</th>
+                <th class="table__header">Riesgo</th>
             </tr>
         </thead>
         <tbody>
@@ -26,9 +28,11 @@
                     <td class="table__cell">{{ al.mensaje }}</td>
                     <td class="table__cell">{{ al.fecha }}</td>
                     <td class="table__cell">{{ al.estado }}</td>
+                    <td class="table__cell">{{ al.origen }}</td>
+                    <td class="table__cell">{{ al.nivel_riesgo }}</td>
                 </tr>
             {% else %}
-                <tr><td class="table__empty" colspan="5">No hay alertas registradas.</td></tr>
+                <tr><td class="table__empty" colspan="7">No hay alertas registradas.</td></tr>
             {% endfor %}
         </tbody>
     </table>

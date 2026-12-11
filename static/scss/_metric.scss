@@ -1,0 +1,46 @@
+@use 'variables' as *;
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: $espacio;
+  background: $color-superficie;
+  border: 1px solid $color-borde;
+  border-left: 4px solid $color-borde;
+  border-radius: $radio;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: $espacio;
+    margin-bottom: $espacio * 1.5;
+  }
+
+  &__label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: $color-texto-suave;
+  }
+
+  &__value {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  &__hint {
+    font-size: 0.8rem;
+    color: $color-texto-suave;
+  }
+
+  &__params {
+    color: $color-texto-suave;
+    margin-bottom: $espacio;
+  }
+
+  &--critico   { border-left-color: $color-error; }
+  &--atencion  { border-left-color: #d97706; }
+  &--normal    { border-left-color: $color-exito; }
+  &--sin-datos { border-left-color: $color-borde; }
+}

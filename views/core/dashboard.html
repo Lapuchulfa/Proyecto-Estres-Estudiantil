@@ -4,16 +4,37 @@
 
 {% block contenido %}
     <h1 class="page__title">Hola, {{ nombre }}</h1>
-
     <p>Tu arquetipo: <strong>{{ perfil.nombre_arquetipo }}</strong>. {{ perfil.descripcion }}</p>
+
+    <h2>Tu estado esta semana</h2>
+    {% if riesgo.estado == 'Sin datos' %}
+        <p class="message">Aún no tienes check-ins en los últimos 7 días.
+            <a href="{{ url_for('core.checkin') }}">Registra cómo te sientes</a> para calcular tu estado.</p>
+    {% else %}
+        <div class="message {% if riesgo.estado == 'Normal' %}message--success{% else %}message--mistake{% endif %}">
+                        Estado: <strong>{{ riesgo.estado }}</strong><br>
+                        Estrés promedio (últimos {{ riesgo.dias }} días): {{ riesgo.promedio }} / 10 ({{ riesgo.nivel_estres }}, {{ riesgo.dias_registrados }} día{{ 's' if riesgo.dias_registrados != 1 }})<br>
+            Carga próximos {{ riesgo.dias }} días: {{ riesgo.carga }} ({{ 'alta' if riesgo.carga_alta else 'baja' }}: umbral {{ riesgo.umbral }},
+            {{ riesgo.evaluaciones }} evaluación{{ 'es' if riesgo.evaluaciones != 1 }})
+        </div>
+    {% endif %}
 
     <h2>Mis alertas</h2>
     {% for al in alertas %}
         <div class="message message--mistake">
-            <strong>{{ al.fecha }}</strong>: {{ al.mensaje }}<br>
+            <strong>{{ al.fecha.strftime('%d/%m/%Y') }}</strong>
+            · {% if al.origen == 'Sistema' %}Automática ({{ al.nivel_riesgo }}){% else %}Seguimiento del admin{% endif %}
+            · {{ al.estado }}<br>
+            {{ al.mensaje }}<br>
             Técnica recomendada: <strong>{{ al.nombre_tecnica }}</strong>. {{ al.descripcion }}
+                        <br>Duración: {{ al.duracion_min }} min ·
+            {% if al.sugerencia %}
+                Cuándo hacerla: <strong>{{ al.sugerencia.dia }} de {{ al.sugerencia.inicio }} a {{ al.sugerencia.fin }}</strong> (tienes ese espacio libre).
+            {% else %}
+                No encontramos un espacio libre de {{ al.duracion_min }} min en los próximos días.
+            {% endif %}
         </div>
     {% else %}
-        <p>No tienes alertas. ¡Sigue así!</p>
+        <p>No tienes alertas activas. ¡Sigue así!</p>
     {% endfor %}
 {% endblock %}

@@ -9,12 +9,18 @@
 <body class="page">
     <nav class="nav">
         <span class="nav__brand">Gestión de Estrés Admin Panel</span>
+        <a class="nav__link {% if request.endpoint == 'admin.metricas' %}nav__link--active{% endif %}"
+            href="{{ url_for('admin.metricas') }}">Métricas</a>
         <a class="nav__link {% if request.endpoint.startswith('admin.usuarios') %}nav__link--active{% endif %}"
            href="{{ url_for('admin.usuarios_lista') }}">Usuarios</a>
         <a class="nav__link {% if request.endpoint.startswith('admin.evento') %}nav__link--active{% endif %}"
            href="{{ url_for('admin.eventos_lista') }}">Eventos académicos</a>
         <a class="nav__link {% if request.endpoint.startswith('admin.tecnica') %}nav__link--active{% endif %}"
            href="{{ url_for('admin.tecnicas_lista') }}">Técnicas</a>
+       <a class="nav__link {% if request.endpoint.startswith('admin.tipo') %}nav__link--active{% endif %}"
+            href="{{ url_for('admin.tipos_lista') }}">Tipos de evaluación</a>
+        <a class="nav__link {% if request.endpoint == 'admin.parametros' %}nav__link--active{% endif %}"
+            href="{{ url_for('admin.parametros') }}">Parámetros</a>
         <a class="nav__link {% if request.endpoint.startswith('admin.alerta') %}nav__link--active{% endif %}"
             href="{{url_for('admin.alertas_lista')}}">Alertas</a>
         <span class="nav__user">{{session.get('nombre')}}</span>

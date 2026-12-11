@@ -3,13 +3,28 @@ from models.arquetipo_model import listar_arquetipos, existe_arquetipo
 from models.evento_academico_model import listar_eventos
 from models.usuario_model import listar_usuarios, crear_usuario, existe_correo, listar_estudiantes_por_arquetipo, estudiante_de_arquetipo
 from utils.validaciones import (
-    validar_correo, validar_password, validar_rol, ROLES_PERMITIDOS
+    validar_correo, validar_password, validar_rol, validar_tipo_evaluacion, validar_parametros,
+    ROLES_PERMITIDOS
 )
+from models.parametro_model import obtener_parametros, actualizar_parametros
+from models.tipo_evaluacion_model import (
+    listar_tipos, obtener_tipo, existe_nombre_tipo, crear_tipo, actualizar_tipo
+)
+from utils.riesgo import reevaluar_todos
 from utils.auth import exigir_rol
 from datetime import date
 from models.alerta_model import listar_alertas, crear_alerta
 from models.tecnica_manejo_model import (
     listar_tecnica_por_arquetipo, tecnica_de_arquetipo, listar_tecnicas, existe_tecnica_en_arquetipo, crear_tecnica, obtener_tecnica, tecnica_en_uso, eliminar_tecnica
+)
+from utils.metricas import armar_metricas
+from utils.validaciones import (
+    validar_correo, validar_password, validar_rol, validar_tipo_evaluacion, validar_parametros,
+    validar_duracion, ROLES_PERMITIDOS
+)
+from models.tecnica_manejo_model import (
+    listar_tecnica_por_arquetipo, tecnica_de_arquetipo, listar_tecnicas, existe_tecnica_en_arquetipo,
+    crear_tecnica, obtener_tecnica, tecnica_en_uso, eliminar_tecnica, actualizar_tecnica
 )
 
 
@@ -149,7 +164,8 @@ def tecnica_nueva():
     nombre = request.form.get("nombre", "").strip()
     descripcion = request.form.get("descripcion","").strip()
     arquetipo_id = request.form.get("arquetipo_id")
-    errores = []
+    duracion, errores_duracion = validar_duracion(request.form.get("duracion_min"))
+    errores = errores_duracion
     
     if not nombre or len(nombre) > 50:
         errores.append("El nombre es obligatorio y no puede superar los 50 caracteres.")
@@ -165,8 +181,31 @@ def tecnica_nueva():
     if errores:
         return mostrar_formulario_tecnica(request.form, errores, 400)
     
-    crear_tecnica(nombre, descripcion, arquetipo_id)
+    crear_tecnica(nombre, descripcion, arquetipo_id, duracion)
     flash("Técnica creada correctamente", "success")
+    return redirect(url_for("admin.tecnicas_lista"))
+
+@admin_bp.route("/tecnicas/<int:tecnica_id>/editar", methods=["GET", "POST"])
+def tecnica_editar(tecnica_id):
+    tecnica = obtener_tecnica(tecnica_id)
+    if not tecnica:
+        flash("La técnica no existe.", "mistake")
+        return redirect(url_for("admin.tecnicas_lista"))
+
+    if request.method == "GET":
+        datos = {"descripcion": tecnica["descripcion"], "duracion_min": str(tecnica["duracion_min"])}
+        return render_template("admin/tecnica_editar.html", tecnica=tecnica, datos=datos, errores=[])
+
+    descripcion = request.form.get("descripcion", "").strip()
+    duracion, errores = validar_duracion(request.form.get("duracion_min"))
+    if not descripcion or len(descripcion) > 255:
+        errores.append("La descripción es obligatoria y no puede superar los 255 caracteres.")
+    if errores:
+        return render_template("admin/tecnica_editar.html", tecnica=tecnica,
+                               datos=request.form, errores=errores), 400
+
+    actualizar_tecnica(tecnica_id, descripcion, duracion)
+    flash("Técnica actualizada. Las sugerencias de horario de los estudiantes ya usan la nueva duración.", "success")
     return redirect(url_for("admin.tecnicas_lista"))
 
 @admin_bp.route("/tecnicas/<int:tecnica_id>/eliminar", methods=["POST"])
@@ -184,3 +223,76 @@ def tecnica_eliminar(tecnica_id):
         flash("Técnica eliminada correctamente.", "success")
 
     return redirect(url_for("admin.tecnicas_lista"))
+
+# Tipos de evaluación: el admin define el peso que usa el core para calcular la carga
+def mostrar_formulario_tipo(datos, errores, titulo, status=200):
+    return render_template("admin/tipo_form.html", datos=datos, errores=errores,
+                           titulo=titulo), status
+
+def validar_formulario_tipo(excluir_id=None):
+    tipo, errores = validar_tipo_evaluacion(request.form.get("nombre"), request.form.get("peso"))
+    if tipo["nombre"] and existe_nombre_tipo(tipo["nombre"], excluir_id):
+        errores.append("Ya existe un tipo de evaluación con ese nombre.")
+    return tipo, errores
+
+@admin_bp.route("/tipos")
+def tipos_lista():
+    return render_template("admin/tipos_lista.html", tipos=listar_tipos())
+
+@admin_bp.route("/tipos/nuevo", methods=["GET", "POST"])
+def tipo_nuevo():
+    if request.method == "GET":
+        return mostrar_formulario_tipo({}, [], "Nuevo tipo de evaluación")
+
+    tipo, errores = validar_formulario_tipo()
+    if errores:
+        return mostrar_formulario_tipo(request.form, errores, "Nuevo tipo de evaluación", 400)
+
+    crear_tipo(tipo["nombre"], tipo["peso"])
+    flash("Tipo de evaluación creado. Los estudiantes ya pueden usarlo.", "success")
+    return redirect(url_for("admin.tipos_lista"))
+
+@admin_bp.route("/tipos/<int:tipo_id>/editar", methods=["GET", "POST"])
+def tipo_editar(tipo_id):
+    existente = obtener_tipo(tipo_id)
+    if not existente:
+        flash("Ese tipo de evaluación no existe.", "mistake")
+        return redirect(url_for("admin.tipos_lista"))
+
+    if request.method == "GET":
+        datos = dict(existente, peso=str(existente["peso"]))
+        return mostrar_formulario_tipo(datos, [], "Editar tipo de evaluación")
+
+    tipo, errores = validar_formulario_tipo(excluir_id=tipo_id)
+    if errores:
+        return mostrar_formulario_tipo(request.form, errores, "Editar tipo de evaluación", 400)
+
+    actualizar_tipo(tipo_id, tipo["nombre"], tipo["peso"])
+    total = reevaluar_todos()
+    flash(f"Tipo actualizado. Se recalculó el riesgo de {total} estudiante(s).", "success")
+    return redirect(url_for("admin.tipos_lista"))
+
+# Parámetros de riesgo: el admin define cómo clasifica el core
+@admin_bp.route("/parametros", methods=["GET", "POST"])
+def parametros():
+    if request.method == "GET":
+        return render_template("admin/parametros_form.html",
+                               datos={k: str(v) for k, v in obtener_parametros().items()}, errores=[])
+
+    p, errores = validar_parametros(
+        request.form.get("umbral_carga_alta"), request.form.get("estres_medio_desde"),
+        request.form.get("estres_alto_desde"), request.form.get("dias_ventana"),
+    )
+    if errores:
+        return render_template("admin/parametros_form.html", datos=request.form, errores=errores), 400
+
+    actualizar_parametros(p["umbral_carga_alta"], p["estres_medio_desde"],
+                          p["estres_alto_desde"], p["dias_ventana"])
+    total = reevaluar_todos()
+    flash(f"Parámetros guardados. Se recalculó el riesgo de {total} estudiante(s).", "success")
+    return redirect(url_for("admin.parametros"))
+
+# Métricas: el admin ve el impacto de sus cambios en todos los estudiantes
+@admin_bp.route("/metricas")
+def metricas():
+    return render_template("admin/metricas.html", m=armar_metricas())

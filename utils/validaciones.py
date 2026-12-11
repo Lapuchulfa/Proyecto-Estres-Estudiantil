@@ -4,13 +4,8 @@ from datetime import date, datetime
 PATRON_CORREO = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$") # expresion regular para validar correos    
 ROLES_PERMITIDOS = ("Administrador","Estudiante")
 
-# Rango de peso permitido para los distintos eventos que tenga el alumno en la semana
-TIPOS_EVENTOS = {
-    "Quiz": (1,2),
-    "Deber": (2,4),
-    "Proyecto": (2,4), 
-    "Examen": (3,5),
-}
+PESO_MIN = 0.5
+PESO_MAX = 10
 
 ESTADOS_EVENTO = ("Pendiente", "En progreso", "Completado")
 DIAS_MAXIMOS = 180
@@ -19,6 +14,13 @@ NIVEL_ESTRES_MIN = 1
 NIVEL_ESTRES_MAX = 10
 
 DIAS_SEMANA ={1:"Lunes", 2:"Martes", 3:"Miercoles", 4:"Jueves", 5:"Viernes", 6:"Sabado", 7:"Domingo"}
+
+CAUSAS_ESTRES = ("Carga académica", "Exámenes", "Falta de sueño",
+                 "Problemas personales", "Situación económica", "Otro")
+
+DURACION_MIN = 5
+DURACION_MAX = 240
+
 
 def validar_correo(correo):
     errores = []
@@ -51,49 +53,29 @@ def validar_rol(rol):
         return ["El rol seleccionado no es válido."]
     return []
 
-def validar_evento(materia, tipo, peso, fecha, estado):
+def validar_evento(materia, tipo_id, fecha, estado):
     errores = []
-    
+
     materia = (materia or "").strip()
-    
     if not materia or len(materia) > 20:
         errores.append("La materia es obligatoria y no puede superar los 20 caracteres.")
-        
-    if tipo not in TIPOS_EVENTOS:
-        errores.append("El tipo de evento no es válido.")
-        
+
     try:
-        peso = float(peso)
+        tipo_id = int(tipo_id)
     except (TypeError, ValueError):
-        errores.append("El peso debe ser un número válido.")
-        peso = None  # aqui se asigna None para evitar errores posteriores si el peso no es un número
-        
-    if peso is not None and tipo in TIPOS_EVENTOS:
-        minimo, maximo = TIPOS_EVENTOS[tipo]
-        
-        if not minimo <= peso <= maximo:
-            errores.append(f"El peso de un evento de tipo '{tipo}' debe estar entre {minimo} y {maximo}.")
-            
+        tipo_id = None
+        errores.append("Selecciona un tipo de evaluación.")
+
     try:
         fecha = datetime.strptime(fecha or "", "%Y-%m-%d").date()
     except ValueError:
         errores.append("La fecha no tiene un formato válido (YYYY-MM-DD).")
-        fecha = None  # aqui se asigna None para evitar errores posteriores si la fecha no es válida
-        
-    if fecha and abs((fecha - date.today()).days) > DIAS_MAXIMOS: # aqui se valida que la fecha del evento no esté a más de 6 meses (180 días) de la fecha actual
-        errores.append("La fecha del evento debe estar dentro de los 6 meses anteriores o posteriores a la fecha actual.")
-        
+        fecha = None
+
     if estado not in ESTADOS_EVENTO:
         errores.append("El estado del evento no es válido.")
-        
-    evento = {
-        "materia": materia,
-        "tipo": tipo,
-        "peso": peso,
-        "fecha": fecha,
-        "estado": estado
-    }
-    return evento, errores
+
+    return {"materia": materia, "tipo_id": tipo_id, "fecha": fecha, "estado": estado}, errores
     
 def validar_nivel_estres(nivel):
     try:
@@ -160,3 +142,72 @@ def validar_semestre(nombre, fecha_inicio, fecha_fin):
 
     return {"nombre": nombre, "fecha_inicio": inicio, "fecha_fin": fin}, errores
 
+
+def validar_checkin(nivel, causa):
+    nivel, errores = validar_nivel_estres(nivel)
+    
+    causa = (causa or "").strip()
+    if causa and causa not in CAUSAS_ESTRES:
+        errores.append("La causa de estrés no es válida.")
+        
+    return {"nivel": nivel, "causa": causa or None}, errores
+
+def validar_tipo_evaluacion(nombre, peso):
+    errores = []
+
+    nombre = (nombre or "").strip()
+    if not nombre or len(nombre) > 20:
+        errores.append("El nombre es obligatorio y no puede superar los 20 caracteres.")
+
+    try:
+        peso = float(peso)
+    except (TypeError, ValueError):
+        peso = None
+        errores.append("El peso debe ser un número.")
+
+    if peso is not None and not PESO_MIN <= peso <= PESO_MAX:
+        errores.append(f"El peso debe estar entre {PESO_MIN} y {PESO_MAX}.")
+
+    return {"nombre": nombre, "peso": peso}, errores
+
+def validar_parametros(umbral, medio, alto, dias):
+    errores = []
+
+    def numero(valor, nombre):
+        try:
+            return float(valor)
+        except (TypeError, ValueError):
+            errores.append(f"{nombre} debe ser un número.")
+            return None
+
+    umbral = numero(umbral, "El umbral de carga alta")
+    medio = numero(medio, "El inicio de estrés medio")
+    alto = numero(alto, "El inicio de estrés alto")
+
+    try:
+        dias = int(dias)
+    except (TypeError, ValueError):
+        dias = None
+        errores.append("Los días de la ventana deben ser un número entero.")
+
+    if umbral is not None and not 1 <= umbral <= 30:
+        errores.append("El umbral de carga alta debe estar entre 1 y 30.")
+    for valor, nombre in ((medio, "estrés medio"), (alto, "estrés alto")):
+        if valor is not None and not 1 <= valor <= 10:
+            errores.append(f"El inicio de {nombre} debe estar entre 1 y 10.")
+    if medio is not None and alto is not None and medio >= alto:
+        errores.append("El estrés medio debe empezar antes que el estrés alto.")
+    if dias is not None and not 3 <= dias <= 14:
+        errores.append("La ventana debe ser de 3 a 14 días.")
+
+    return {"umbral_carga_alta": umbral, "estres_medio_desde": medio,
+            "estres_alto_desde": alto, "dias_ventana": dias}, errores
+    
+def validar_duracion(duracion):
+    try:
+        duracion = int(duracion)
+    except (TypeError, ValueError):
+        return None, ["La duración debe ser un número entero de minutos."]
+    if not DURACION_MIN <= duracion <= DURACION_MAX:
+        return duracion, [f"La duración debe estar entre {DURACION_MIN} y {DURACION_MAX} minutos."]
+    return duracion, []

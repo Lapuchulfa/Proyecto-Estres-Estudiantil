@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+
+{% block titulo %}Parámetros de riesgo{% endblock %}
+
+{% block contenido %}
+    <h1 class="page__title">Parámetros de riesgo</h1>
+    <p>Estos valores definen cómo el core clasifica a cada estudiante. Al guardar, se recalcula el estado y las alertas de todos.</p>
+
+    {% if errores %}
+        <ul class="message message--mistake">
+            {% for error in errores %}<li>{{ error }}</li>{% endfor %}
+        </ul>
+    {% endif %}
+
+    <form class="form" method="POST" novalidate>
+        <div class="form__field">
+            <label class="form__tag" for="umbral_carga_alta">Umbral de carga alta</label>
+            <input class="form__input" type="number" step="0.5" id="umbral_carga_alta" name="umbral_carga_alta"
+                   value="{{ datos.get('umbral_carga_alta', '') }}">
+            <small class="form__help">Carga (Σ pesos) desde la cual se considera alta. Entre 1 y 30.</small>
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="estres_medio_desde">Estrés medio desde</label>
+            <input class="form__input" type="number" step="0.5" id="estres_medio_desde" name="estres_medio_desde"
+                   value="{{ datos.get('estres_medio_desde', '') }}">
+            <small class="form__help">Promedio desde el que el estrés es Medio. Entre 1 y 10.</small>
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="estres_alto_desde">Estrés alto desde</label>
+            <input class="form__input" type="number" step="0.5" id="estres_alto_desde" name="estres_alto_desde"
+                   value="{{ datos.get('estres_alto_desde', '') }}">
+            <small class="form__help">Promedio desde el que el estrés es Alto (estado Crítico). Debe ser mayor que el medio.</small>
+        </div>
+
+        <div class="form__field">
+            <label class="form__tag" for="dias_ventana">Días de la ventana</label>
+            <input class="form__input" type="number" step="1" id="dias_ventana" name="dias_ventana"
+                   value="{{ datos.get('dias_ventana', '') }}">
+            <small class="form__help">Días de check-ins hacia atrás y de evaluaciones hacia adelante. Entre 3 y 14.</small>
+        </div>
+
+        <div class="form__actions">
+            <button class="button button--primary" type="submit">Guardar y recalcular</button>
+        </div>
+    </form>
+{% endblock %}

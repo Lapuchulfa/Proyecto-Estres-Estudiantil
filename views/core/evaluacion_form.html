@@ -24,23 +24,16 @@
         </div>
 
         <div class="form__field">
-            <label class="form__tag" for="tipo">Tipo</label>
-            <select class="form__select" id="tipo" name="tipo">
+            <label class="form__tag" for="tipo_id">Tipo</label>
+            <select class="form__select" id="tipo_id" name="tipo_id">
                 <option value="">-- Seleccione un tipo --</option>
-                {% for tipo in tipos %}
-                    <option value="{{ tipo }}" {% if datos.get('tipo') == tipo %}selected{% endif %}>{{ tipo }}</option>
+                {% for t in tipos %}
+                    <option value="{{ t.tipo_id }}" {% if datos.get('tipo_id') == t.tipo_id|string %}selected{% endif %}>
+                        {{ t.nombre }} (peso {{ t.peso }})
+                    </option>
                 {% endfor %}
             </select>
-        </div>
-
-        <div class="form__field">
-            <label class="form__tag" for="peso">Peso</label>
-            <input class="form__input" type="number" step="0.5" id="peso" name="peso"
-                   value="{{ datos.get('peso', '') }}">
-            <small class="form__help">
-                Qué tanto te exige:
-                {% for tipo, rango in tipos.items() %}{{ tipo }} {{ rango[0] }}–{{ rango[1] }}{% if not loop.last %} · {% endif %}{% endfor %}
-            </small>
+            <small class="form__help">El peso de cada tipo lo define la administración.</small>
         </div>
 
         <div class="form__field">

@@ -14,6 +14,7 @@
                 <th class="table__header">Arquetipo</th>
                 <th class="table__header">Técnica</th>
                 <th class="table__header">Descripción</th>
+                <th class="table__header">Duración</th>
                 <th class="table__header">Acciones</th>
             </tr>
         </thead>
@@ -23,7 +24,10 @@
                     <td class="table__cell">{{ t.nombre_arquetipo }}</td>
                     <td class="table__cell">{{ t.nombre_tecnica }}</td>
                     <td class="table__cell">{{ t.descripcion }}</td>
-                    <td class="table__cell">
+                    <td class="table__cell">{{ t.duracion_min }} min</td>
+                    <td class="table__cell table__actions">
+                        <a class="button button--secondary"
+                           href="{{ url_for('admin.tecnica_editar', tecnica_id=t.tecnicaManejoEstres_id) }}">Editar</a>
                         {% if t.es_predeterminada %}
                             <span class="table__tag">Predeterminada</span>
                         {% else %}
@@ -36,7 +40,7 @@
 
                 </tr>
             {% else %}
-                <tr><td class="table__empty" colspan="3">No hay técnicas registradas.</td></tr>
+                <tr><td class="table__empty" colspan="5">No hay técnicas registradas.</td></tr>
             {% endfor %}
         </tbody>
     </table>

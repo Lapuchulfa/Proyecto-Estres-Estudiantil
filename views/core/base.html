@@ -17,7 +17,9 @@
            href="{{ url_for('core.horario') }}">Horario</a>
         <a class="nav__link {% if request.endpoint.startswith('core.evaluacion') %}nav__link--active{% endif %}"
             href="{{ url_for('core.evaluaciones') }}">Evaluaciones</a>
-        <span class="nav__user">{{ session.get('nombre') }}</span>
+        <a class="nav__link {% if request.endpoint == 'core.checkin' %}nav__link--active{% endif %}"
+            href="{{ url_for('core.checkin') }}">Check-in</a>
+            <span class="nav__user">{{ session.get('nombre') }}</span>
         <form method="POST" action="{{ url_for('auth.logout') }}">
             <button class="button button--secondary" type="submit">Cerrar sesión</button>
         </form>

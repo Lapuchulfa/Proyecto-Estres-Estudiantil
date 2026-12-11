@@ -156,3 +156,31 @@ def actualizar_arquetipo(usuario_id, arquetipo_id):
     conn.commit()
     cursor.close()
     conn.close()
+    
+def listar_ids_estudiantes():
+    conn = obtener_conexion()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT usuario_id FROM usuario WHERE rol = 'Estudiante' AND arquetipo_id IS NOT NULL"
+    )
+    ids = [fila[0] for fila in cursor.fetchall()]
+    cursor.close()
+    conn.close()
+    return ids
+
+def listar_estudiantes_con_arquetipo():
+    conn = obtener_conexion()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(
+        """
+        SELECT u.usuario_id, u.nombre_usuario, u.apellido_usuario, a.nombre_arquetipo
+        FROM usuario u
+        JOIN arquetipo a ON a.arquetipo_id = u.arquetipo_id
+        WHERE u.rol = 'Estudiante'
+        ORDER BY u.apellido_usuario, u.nombre_usuario
+        """
+    )
+    estudiantes = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return estudiantes

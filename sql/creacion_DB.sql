@@ -136,3 +136,57 @@ ALTER TABLE tecnica_manejo_estres
 UPDATE tecnica_manejo_estres SET es_predeterminada = TRUE
 WHERE tecnicaManejoEstres_id <= 20;
 
+-- Paso 5 (check-in): un solo registro por estudiante por día
+ALTER TABLE registro_estres
+    ADD UNIQUE (usuario_id, fecha);
+
+-- Paso 6 (riesgo y alertas automáticas)
+ALTER TABLE alerta
+    MODIFY estado VARCHAR(30) NOT NULL DEFAULT 'Activa',
+    ADD COLUMN origen       VARCHAR(10) NOT NULL DEFAULT 'Admin',
+    ADD COLUMN nivel_riesgo VARCHAR(10) NULL;
+
+-- Las alertas que ya existen pasan del estado viejo al nuevo
+UPDATE alerta SET estado = 'Activa'
+WHERE alerta_id > 0 AND estado = 'Pendiente';
+
+CREATE TABLE IF NOT EXISTS tipo_evaluacion (
+    tipo_id  INT AUTO_INCREMENT PRIMARY KEY,
+    nombre   VARCHAR(20)  NOT NULL UNIQUE,
+    peso     DECIMAL(4,1) NOT NULL
+);
+
+INSERT INTO tipo_evaluacion (nombre, peso) VALUES
+  ('Quiz', 1.5), ('Deber', 2), ('Proyecto', 3), ('Examen', 4);
+
+ALTER TABLE evento_academico
+    DROP COLUMN tipo,
+    DROP COLUMN peso,
+    ADD COLUMN tipo_id INT NOT NULL,
+    ADD FOREIGN KEY (tipo_id) REFERENCES tipo_evaluacion(tipo_id);
+
+CREATE TABLE IF NOT EXISTS parametro_riesgo (
+    parametro_id       INT PRIMARY KEY,
+    umbral_carga_alta  DECIMAL(4,1) NOT NULL,
+    estres_medio_desde DECIMAL(3,1) NOT NULL,
+    estres_alto_desde  DECIMAL(3,1) NOT NULL,
+    dias_ventana       INT          NOT NULL,
+    CHECK (parametro_id = 1)
+);
+
+INSERT INTO parametro_riesgo VALUES (1, 8, 5, 8, 7);
+
+ALTER TABLE tecnica_manejo_estres
+    ADD COLUMN duracion_min INT NOT NULL DEFAULT 30;
+
+-- Duración de las 20 técnicas predeterminadas (en el orden del seed)
+UPDATE tecnica_manejo_estres
+SET duracion_min = CASE tecnicaManejoEstres_id
+    WHEN 1 THEN 15   WHEN 2 THEN 20   WHEN 3 THEN 10   WHEN 4 THEN 120
+    WHEN 5 THEN 45   WHEN 6 THEN 40   WHEN 7 THEN 30   WHEN 8 THEN 60
+    WHEN 9 THEN 45   WHEN 10 THEN 30  WHEN 11 THEN 60  WHEN 12 THEN 60
+    WHEN 13 THEN 25  WHEN 14 THEN 15  WHEN 15 THEN 30  WHEN 16 THEN 30
+    WHEN 17 THEN 30  WHEN 18 THEN 90  WHEN 19 THEN 60  WHEN 20 THEN 60
+END
+WHERE tecnicaManejoEstres_id BETWEEN 1 AND 20;
+

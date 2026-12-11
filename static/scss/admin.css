@@ -234,4 +234,51 @@ tbody tr:last-child .table__cell {
   background: #b42318;
   color: #fff;
   border-color: #b42318;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  background: #ffffff;
+  border: 1px solid #dde4e2;
+  border-left: 4px solid #dde4e2;
+  border-radius: 8px;
+}
+.metric__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.metric__label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5b6b67;
+}
+.metric__value {
+  font-size: 2rem;
+  font-weight: 700;
+}
+.metric__hint {
+  font-size: 0.8rem;
+  color: #5b6b67;
+}
+.metric__params {
+  color: #5b6b67;
+  margin-bottom: 1rem;
+}
+.metric--critico {
+  border-left-color: #b42318;
+}
+.metric--atencion {
+  border-left-color: #d97706;
+}
+.metric--normal {
+  border-left-color: #067647;
+}
+.metric--sin-datos {
+  border-left-color: #dde4e2;
 }/*# sourceMappingURL=admin.css.map */
